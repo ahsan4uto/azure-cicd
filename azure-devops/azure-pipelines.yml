@@ -1,0 +1,55 @@
+trigger: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  imageRepo: 'hello-app'
+  acrName: 'regahsan111'
+
+stages:
+- stage: Test
+  jobs:
+  - job: UnitTests
+    steps:
+    - checkout: self
+    - script: python3 -m unittest -v
+      displayName: Run unit tests
+
+- stage: Build
+  dependsOn: Test
+  jobs:
+  - job: BuildPush
+    steps:
+    - task: Docker@2
+      displayName: Build and push image
+      inputs:
+        command: buildAndPush
+        containerRegistry: 'acr-connection'
+        repository: $(imageRepo)
+        Dockerfile: Dockerfile
+        tags: |
+          $(Build.BuildId)
+          latest
+
+- stage: Deploy
+  dependsOn: Build
+  jobs:
+  - job: DeployToAKS
+    steps:
+    - checkout: self
+    - task: AzureCLI@2
+      displayName: Deploy to AKS
+      inputs:
+        azureSubscription: 'azure-arm'
+        scriptType: bash
+        scriptLocation: inlineScript
+        inlineScript: |
+          set -e
+          echo "Working folder:"; pwd
+          ls -R $(Build.SourcesDirectory) | head -40
+          az aks get-credentials --resource-group rg-learn-devops --name aks-devops --admin --overwrite-existing
+          sed -i "s|IMAGE_PLACEHOLDER|$(acrName).azurecr.io/$(imageRepo):$(Build.BuildId)|" $(Build.SourcesDirectory)/k8s/deployment.yaml
+          kubectl apply -f $(Build.SourcesDirectory)/k8s/deployment.yaml
+          kubectl rollout status deployment/hello-app --timeout=180s
+          kubectl get service hello-app
