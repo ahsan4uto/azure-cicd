@@ -15,7 +15,7 @@ class AppTests(unittest.TestCase):
         port = server.server_address[1]
         threading.Thread(target=server.serve_forever, daemon=True).start()
         response = urllib.request.urlopen(f"http://127.0.0.1:{port}")
-        self.assertEqual(response.status, 500)
+        self.assertEqual(response.status, 200)
         server.shutdown()
 
 
