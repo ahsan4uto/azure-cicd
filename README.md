@@ -258,4 +258,4 @@ Branch Protection enabled
 - Infrastructure as code with Bicep and Terraform for the registry and the cluster
 - Branch protection and pull request checks
 - Environments with manual approvals
-- Security scanning (Dependabot, CodeQL, secret scanning)
+- Security scanning (Dependabot, secret scanning)
