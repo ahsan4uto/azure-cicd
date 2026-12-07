@@ -250,6 +250,8 @@ A habit that helped: read a failed log from the top down and fix the first error
 - Prefer OIDC and short-lived tokens over stored secrets
 - Use the narrowest role that works (AcrPush, AcrPull)
 - Tests first, so a failure stops everything before anything is deployed
+..............................................................
+Branch Protection enabled 
 
 ## Next steps
 
